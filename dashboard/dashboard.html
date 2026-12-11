@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="theme-init.js"></script>
+    <title>B站粉丝团亲密度助手 · 控制面板</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link visually-hidden">跳至主内容</a>
+    <div class="app">
+      <!-- 左侧导航栏 -->
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="../icons/icon48.png" class="brand-icon" width="36" height="36" alt="" />
+          <div class="brand-info">
+            <div class="brand-title">粉丝团亲密度助手</div>
+            <div class="brand-sub" id="authBadge" role="status" aria-live="polite">检测登录态...</div>
+          </div>
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            id="btnThemeToggle"
+            title="主题：跟随系统（点击切换）"
+            aria-label="切换主题（当前：跟随系统）"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button type="button" class="nav-item active" data-view="following" aria-current="page">
+            <span class="nav-label">👥 我的关注</span>
+            <span class="nav-badge" id="navFollowingCount">-</span>
+          </button>
+          <button type="button" class="nav-item" data-view="tasks">
+            <span class="nav-label">🎯 任务主播</span>
+            <span class="nav-badge" id="navTaskCount">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="logs">
+            <span class="nav-label">📝 运行日志</span>
+            <span class="nav-badge" id="navLogCount">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="settings">
+            <span class="nav-label">⚙️ 全局设置</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-patrol">
+          <label class="sidebar-patrol-head" for="sidebarPatrolToggle">
+            <span>后台定时巡检</span>
+            <span class="switch">
+              <input type="checkbox" role="switch" switch id="sidebarPatrolToggle" />
+              <span class="slider" aria-hidden="true"></span>
+            </span>
+          </label>
+          <div class="sidebar-patrol-desc" id="sidebarPatrolDesc">
+            关闭中 · 开启后免开直播间自动完成任务
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btnSidebarPatrolNow">
+            立即巡检并执行
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧主内容区 -->
+      <main class="main" id="mainContent" tabindex="-1">
+        <!-- 1. 我的关注 -->
+        <section class="view" id="view-following">
+          <div class="page-head">
+            <div>
+              <h1 id="heading-following">我的关注</h1>
+              <p class="page-desc">
+                自动融合你持有的粉丝牌信息，一键挑选需要后台自动完成任务的主播
+              </p>
+            </div>
+            <div class="head-actions">
+              <span class="save-toast" id="followingToast" role="status" aria-live="polite"></span>
+              <button type="button" class="btn" id="btnAddFiltered">将当前筛选全部加入任务</button>
+              <button type="button" class="btn btn-primary" id="btnRefreshFollowing">刷新关注列表</button>
+            </div>
+          </div>
+
+          <search class="toolbar" aria-label="筛选关注主播">
+            <label for="followingSearch" class="visually-hidden">搜索主播昵称、房间号、粉丝牌名称</label>
+            <input
+              type="search"
+              id="followingSearch"
+              class="search-input"
+              placeholder="搜索主播昵称、房间号、粉丝牌名称..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="filter-pills" id="followingFilters" role="group" aria-label="主播筛选条件">
+              <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true">全部关注</button>
+              <button type="button" class="filter-pill" data-filter="has_medal" aria-pressed="false">有粉丝牌</button>
+              <button type="button" class="filter-pill" data-filter="live" aria-pressed="false">正在直播</button>
+              <button type="button" class="filter-pill" data-filter="expired" aria-pressed="false">勋章已熄灭</button>
+              <button type="button" class="filter-pill" data-filter="added" aria-pressed="false">已加入任务</button>
+              <button type="button" class="filter-pill" data-filter="all_medals" aria-pressed="false">全部粉丝牌(含未关注)</button>
+            </div>
+          </search>
+
+          <div id="followingStatus" class="info-bar" role="status" aria-live="polite"></div>
+          <div id="followingGrid" class="streamer-grid"></div>
+        </section>
+
+        <!-- 2. 任务主播 -->
+        <section class="view" id="view-tasks" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="heading-tasks">任务主播</h1>
+              <p class="page-desc">
+                后台串行防风控执行 · 亲密度点赞仅开播触发，表情包时机可自选 · 无需打开直播间标签页
+              </p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn" id="btnRefreshTasks">刷新状态</button>
+              <button type="button" class="btn btn-danger" id="btnStopAll" hidden>停止全部</button>
+              <button type="button" class="btn btn-primary" id="btnRunPatrolNow">立即巡检并执行</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">任务主播数</div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">当前正在直播</div>
+              <div class="kpi-value live" id="kpiLive">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">今日已完成</div>
+              <div class="kpi-value done" id="kpiDone">0</div>
+            </div>
+            <div class="kpi-card" id="kpiLikesCard" title="单账号单日点赞上限为5000次">
+              <div class="kpi-label">今日点赞 / 预计需赞</div>
+              <div class="kpi-value likes" id="kpiLikes">0 / 0</div>
+            </div>
+          </div>
+
+          <div class="patrol-strip">
+            <span id="patrolSummaryText">上次巡检：尚未巡检</span>
+            <span id="patrolTimeText" class="muted"></span>
+          </div>
+
+          <div id="taskStreamerList" class="task-list"></div>
+        </section>
+
+        <!-- 3. 运行日志 -->
+        <section class="view" id="view-logs" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="heading-logs">运行日志</h1>
+              <p class="page-desc" id="logMetaText">持久保存 · 刷新不丢失</p>
+            </div>
+            <div class="head-actions">
+              <span class="save-toast" id="logsToast" role="status" aria-live="polite"></span>
+              <button type="button" class="btn" id="btnExportLogs">导出日志</button>
+              <button type="button" class="btn btn-danger" id="btnClearLogs">清空日志</button>
+            </div>
+          </div>
+
+          <div class="log-card">
+            <search class="log-filter-bar" aria-label="筛选运行日志">
+              <div class="log-level-pills" id="logLevelFilters" role="group" aria-label="日志级别">
+                <button type="button" class="log-pill active" data-log-level="all" aria-pressed="true">全部</button>
+                <button type="button" class="log-pill" data-log-level="success" aria-pressed="false">成功</button>
+                <button type="button" class="log-pill" data-log-level="warn" aria-pressed="false">警告</button>
+                <button type="button" class="log-pill" data-log-level="error" aria-pressed="false">异常</button>
+              </div>
+              <label for="logSearchInput" class="visually-hidden">按主播名、房间号或关键词过滤日志</label>
+              <input
+                type="search"
+                id="logSearchInput"
+                class="log-search-input"
+                placeholder="按主播名、房间号或关键词过滤日志..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </search>
+            <div id="globalLogBox" class="log-box" role="log" aria-live="off"></div>
+          </div>
+        </section>
+
+        <!-- 4. 全局设置 -->
+        <section class="view" id="view-settings" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="heading-settings">全局设置</h1>
+              <p class="page-desc">所有设置实时同步至后台调度器与直播间右下贴边悬浮栏</p>
+            </div>
+            <div class="head-actions">
+              <span class="save-toast" id="settingsToast" role="status" aria-live="polite"></span>
+              <button type="submit" form="settingsForm" class="btn btn-primary" id="btnSaveAllSettings">保存全部设置</button>
+            </div>
+          </div>
+
+          <form id="settingsForm" aria-labelledby="heading-settings" novalidate>
+            <div class="settings-grid" id="settingsContainer"></div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- 原生 <dialog> 表情包配置弹窗 -->
+    <dialog class="modal-dialog" id="emoModal" closedby="any" aria-labelledby="emoModalTitle">
+      <div class="modal-head">
+        <div>
+          <h1 class="modal-title" id="emoModalTitle">表情包配置</h1>
+          <div class="modal-sub" id="emoModalSub">仅展示当前直播间的粉丝团表情包与房间限定表情包</div>
+        </div>
+        <form method="dialog" class="modal-close-form">
+          <button type="submit" class="modal-close" id="emoModalClose" value="close" aria-label="关闭表情包配置">×</button>
+        </form>
+      </div>
+      <div class="modal-body" id="emoModalBody"></div>
+      <form method="dialog" class="modal-foot">
+        <span class="muted" id="emoModalHint">修改即时保存，按房间号独立记住</span>
+        <button type="submit" class="btn btn-primary" id="emoModalDone" value="done" autofocus>完成</button>
+      </form>
+    </dialog>
+
+    <!-- 原生 <dialog> 通用确认框（替代阻塞式 window.confirm） -->
+    <dialog class="modal-dialog modal-dialog--sm" id="confirmDialog" closedby="closerequest" aria-labelledby="confirmDialogTitle">
+      <div class="modal-head">
+        <h1 class="modal-title" id="confirmDialogTitle">确认操作</h1>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDialogMessage" class="confirm-message"></p>
+      </div>
+      <form method="dialog" class="modal-foot modal-foot--end">
+        <button type="submit" class="btn" value="cancel" autofocus>取消</button>
+        <button type="submit" class="btn btn-danger" value="confirm" id="confirmDialogOk">确定</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>
