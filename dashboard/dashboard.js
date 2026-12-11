@@ -140,6 +140,14 @@ darkSchemeQuery.addEventListener('change', () => {
 
 applyThemeMode(readStoredThemeMode(), { persist: false });
 
+{
+  const manifest = chrome.runtime?.getManifest?.();
+  const verEl = $('appVersion');
+  if (manifest && verEl) {
+    verEl.textContent = manifest.version_name || (manifest.version ? `v${manifest.version}` : '');
+  }
+}
+
 // 若 localStorage 为空但 chrome.storage.local 已有主题记录，启动时自动对齐
 (async () => {
   try {

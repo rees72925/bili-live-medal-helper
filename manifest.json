@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "123",
   "name": "B站直播粉丝团亲密度助手",
-  "version": "2.0.0",
+  "version": "2.0.1",
+  "version_name": "v2.0.1",
   "description": "免开直播间后台自动巡检并完成B站粉丝团点亮与亲密度任务，提供完整Web控制面板（我的关注/任务主播/设置）与直播间右下贴边状态栏。",
   "icons": {
     "16": "icons/icon16.png",
