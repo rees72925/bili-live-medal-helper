@@ -224,8 +224,15 @@ body {
   color: #fff;
 }
 
-.sidebar-patrol {
+.sidebar-version {
   margin-block-start: auto;
+  margin-block-end: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.sidebar-patrol {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -247,13 +254,6 @@ body {
   color: var(--muted);
   margin-block-end: 10px;
   min-height: 32px;
-}
-
-.sidebar-version {
-  margin-block-start: 10px;
-  font-size: 11px;
-  color: var(--muted);
-  text-align: center;
 }
 
 /* Switch */
@@ -1327,7 +1327,7 @@ body {
   .nav-item {
     flex: 1 1 130px;
   }
-  .sidebar-patrol {
+  .sidebar-version {
     margin-block-start: 12px;
   }
   .main {
